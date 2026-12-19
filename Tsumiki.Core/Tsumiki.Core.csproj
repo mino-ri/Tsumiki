@@ -17,6 +17,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="VpBridge" Version="1.0.2" />
+    <PackageReference Include="VpBridge.ModelGenerator" Version="1.0.2" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\Tsumiki.Metadata\Tsumiki.Metadata.csproj" />
     <ProjectReference Include="..\Tsumiki.Analyzers\Tsumiki.Analyzers.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
   </ItemGroup>

@@ -1,16 +1,16 @@
 namespace Tsumiki.View;
 
-internal class FilterXYControl : XYControl<int, float>
+internal class FilterXYControl : XYControl
 {
     private readonly RectF _backgroundRect;
 
     public FilterXYControl(
-        IParameterGroup parameterGroup,
-        IRangeViewParameter<int> cutoff,
-        IRangeViewParameter<float> resonance,
+        AudioModel model,
+        AudioParameter cutoff,
+        AudioParameter resonance,
         RectF control,
         RectF texture)
-        : base(parameterGroup, cutoff, resonance, control, texture)
+        : base(model, cutoff, resonance, control, texture)
     {
         var textureSize = TextureToControl(texture.Size);
         var motionSize = control.Size - textureSize;
@@ -24,7 +24,7 @@ internal class FilterXYControl : XYControl<int, float>
 
     internal override void RenderCore(IDrawingContext context)
     {
-        context.DrawFilterGraph(_backgroundRect + GlobalRect.Location, (float)XData.NormalizedValue, YData.Value);
+        context.DrawFilterGraph(_backgroundRect + GlobalRect.Location, (float)XData.NormalizedValue, (float)YData.PlainValue);
         base.RenderCore(context);
     }
 }

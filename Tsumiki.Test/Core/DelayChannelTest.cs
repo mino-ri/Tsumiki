@@ -1,3 +1,4 @@
+using VpBridge;
 using Tsumiki.Core;
 
 namespace Tsumiki.Test.Core;
@@ -7,7 +8,7 @@ public static class DelayChannelTest
     [Fact]
     public static void TickAndRender_出力値が有限()
     {
-        var unit = new DelayDelayUnit
+        var unit = new DelayUnitUnit(1, 0, "Test", new AudioModel("Test"))
         {
             Delay = 100,
             Feedback = 0.5f,
@@ -29,7 +30,7 @@ public static class DelayChannelTest
     [Fact]
     public static void TickAndRender_遅延が正しく機能する()
     {
-        var unit = new DelayDelayUnit
+        var unit = new DelayUnitUnit(1, 0, "Test", new AudioModel("Test"))
         {
             Delay = 10, // 10ms の遅延
             Feedback = 0.0f, // フィードバックなし
@@ -60,7 +61,7 @@ public static class DelayChannelTest
     [Fact]
     public static void TickAndRender_フィードバック0で発散しない()
     {
-        var unit = new DelayDelayUnit
+        var unit = new DelayUnitUnit(1, 0, "Test", new AudioModel("Test"))
         {
             Delay = 100,
             Feedback = 0.0f,
@@ -85,7 +86,7 @@ public static class DelayChannelTest
     [Fact]
     public static void TickAndRender_フィードバック1でも発散しない()
     {
-        var unit = new DelayDelayUnit
+        var unit = new DelayUnitUnit(1, 0, "Test", new AudioModel("Test"))
         {
             Delay = 100,
             Feedback = 1.0f,
@@ -110,7 +111,7 @@ public static class DelayChannelTest
     [Fact]
     public static void TickAndRender_フィードバック閾値処理が機能する()
     {
-        var unit = new DelayDelayUnit
+        var unit = new DelayUnitUnit(1, 0, "Test", new AudioModel("Test"))
         {
             Delay = 100,
             Feedback = 0.5f,
@@ -134,7 +135,7 @@ public static class DelayChannelTest
     [Fact]
     public static void TickAndRender_最小ディレイ時間でも正常に動作()
     {
-        var unit = new DelayDelayUnit
+        var unit = new DelayUnitUnit(1, 0, "Test", new AudioModel("Test"))
         {
             Delay = 2,
             Feedback = 0.5f,
@@ -156,7 +157,7 @@ public static class DelayChannelTest
     [Fact]
     public static void TickAndRender_最大ディレイ時間でも正常に動作()
     {
-        var unit = new DelayDelayUnit
+        var unit = new DelayUnitUnit(1, 0, "Test", new AudioModel("Test"))
         {
             Delay = 500,
             Feedback = 0.5f,
@@ -178,7 +179,7 @@ public static class DelayChannelTest
     [Fact]
     public static void TickAndRender_変動する入力でも安定している()
     {
-        var unit = new DelayDelayUnit
+        var unit = new DelayUnitUnit(1, 0, "Test", new AudioModel("Test"))
         {
             Delay = 100,
             Feedback = 0.8f,

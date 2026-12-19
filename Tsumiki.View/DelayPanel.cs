@@ -1,8 +1,8 @@
 namespace Tsumiki.View;
 
 internal class DelayPanel(
-    IViewParameter delay,
-    IViewParameter feedback,
+    AudioParameter delay,
+    AudioParameter feedback,
     RectF rect,
     RectF delayControl,
     RectF image) : Panel(rect)

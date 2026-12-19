@@ -1,11 +1,11 @@
 namespace Tsumiki.View;
 
-internal class DigitControl(IRangeViewParameter<int> data, RectF control, RectF texture, int step, int baseNumber = 10)
-    : DragControl<int>(data, control, texture)
+internal class DigitControl(DiscreteAudioParameter data, RectF control, RectF texture, int step, int baseNumber = 10)
+    : DragControl(data, control, texture)
 {
     private readonly RectF _originalTexture = texture;
-    private readonly int _minimum = data.MinValue;
-    private readonly int _range = data.MaxValue - data.MinValue;
+    private readonly int _minimum = (int)data.Minimum;
+    private readonly int _range = (int)(data.Maximum - data.Minimum);
 
     // 使わない
     protected override double GetDragDelta(PointF pointDelta) => pointDelta.Y * -160;

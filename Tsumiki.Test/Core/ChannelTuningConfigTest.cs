@@ -1,3 +1,4 @@
+using VpBridge;
 using Tsumiki.Core;
 
 namespace Tsumiki.Test.Core;
@@ -7,12 +8,12 @@ public static class ChannelTuningConfigTest
     [Fact]
     public static void RebuildPitches_12平均律()
     {
-        var tuningUnit = new TuningTuningUnit
+        var tuningUnit = new TuningUnitUnit(1, 0, "Test", new AudioModel("Test"))
         {
             Root = 69,
             KeyPeriod = 12,
         };
-        var unit = new Channel1ChannelTuningUnit
+        var unit = new ChannelTuningUnitUnit(1, 0, "Test", new AudioModel("Test"))
         {
             Offset = 4,
             RatioN = 1,
@@ -45,12 +46,12 @@ public static class ChannelTuningConfigTest
     [Fact]
     public static void RebuildPitches_31平均律()
     {
-        var tuningUnit = new TuningTuningUnit
+        var tuningUnit = new TuningUnitUnit(1, 0, "Test", new AudioModel("Test"))
         {
             Root = 69,
             KeyPeriod = 12,
         };
-        var unit = new Channel1ChannelTuningUnit
+        var unit = new ChannelTuningUnitUnit(1, 0, "Test", new AudioModel("Test"))
         {
             Offset = 4,
             RatioN = 1,

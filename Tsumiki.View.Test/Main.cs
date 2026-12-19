@@ -1,4 +1,4 @@
-using Tsumiki;
+using Tsumiki.Core;
 using Tsumiki.View;
 using Tsumiki.View.Win;
 
@@ -28,8 +28,14 @@ try
     form.Shown += (_, _) =>
     {
         var model = new TsumikiModel();
-        page = TsumikiPage.Create(new TsumikiViewModel(model, null));
-        model.ParameterValueChanged += parameter => page.OnParameterChanged(parameter.Id.Value);
+        page = TsumikiPage.Create(model);
+        model.ParameterValueChanged += valueChanges =>
+        {
+            foreach (var valueChange in valueChanges)
+            {
+                page.OnParameterChanged(valueChange.Sender.ParameterId);
+            }
+        };
         canvas = TsumikiCanvas.Create(form.Handle, rect, page);
     };
 

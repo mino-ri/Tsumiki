@@ -57,9 +57,9 @@ public abstract class Control(RectF rect) : IVisual
         Parent?.Focus(this);
     }
 
-    public abstract void OnParameterChanged(int parameterId);
+    public abstract void OnParameterChanged(uint parameterId);
 
-    internal abstract bool TryFindParameter(PointF point, out int parameterId);
+    internal abstract bool TryFindParameter(PointF point, out uint parameterId);
 
     public virtual void Render(IDrawingContext context)
     {

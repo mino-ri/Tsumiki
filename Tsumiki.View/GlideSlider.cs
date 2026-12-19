@@ -1,12 +1,12 @@
 namespace Tsumiki.View;
 
-internal class GlideSlider : DragControl<int>
+internal class GlideSlider : DragControl
 {
     private readonly SizeF _foregroundSize;
     private readonly float _motionHeight;
     private readonly double _yDragFactor;
 
-    public GlideSlider(IRangeViewParameter<int> data, RectF control, RectF texture, bool isHitAllArea = true, double yDragFactor = -4.0)
+    public GlideSlider(AudioParameter data, RectF control, RectF texture, bool isHitAllArea = true, double yDragFactor = -4.0)
          : base(data, control, texture, isHitAllArea)
     {
         _foregroundSize = TextureToControl(texture.Size);

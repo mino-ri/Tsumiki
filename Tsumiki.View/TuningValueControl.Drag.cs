@@ -2,7 +2,7 @@ namespace Tsumiki.View;
 
 internal partial class TuningValueControl
 {
-    private IRangeViewParameter<int>? _draggingParameter;
+    private DiscreteAudioParameter? _draggingParameter;
     private double _dragStartValue;
 
     internal override void OnMouseDrag(PointF point, PointF mouseDownPoint)
@@ -21,7 +21,7 @@ internal partial class TuningValueControl
 
         if (_draggingParameter is { })
         {
-            var range = _draggingParameter.MaxValue - _draggingParameter.MinValue;
+            var range = _draggingParameter.Maximum - _draggingParameter.Minimum;
             var newValue = Math.Clamp((Math.Round(_dragStartValue * range) + dragDelta) / range, 0.0, 1.0);
             _draggingParameter.NormalizedValue = newValue;
         }

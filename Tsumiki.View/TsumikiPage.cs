@@ -60,7 +60,7 @@ public partial class TsumikiPage() : PanelBase<TabPageControl>(new RectF(0f, 0f,
         return (_mouseCaptured ?? _hovered)?.OnWheel(distance) ?? false;
     }
 
-    internal override bool TryFindParameter(PointF point, out int parameterId)
+    internal override bool TryFindParameter(PointF point, out uint parameterId)
     {
         if (_currentTab is { })
         {
@@ -110,7 +110,7 @@ public partial class TsumikiPage() : PanelBase<TabPageControl>(new RectF(0f, 0f,
         }
     }
 
-    public bool TryFindParameter(float x, float y, out int parameterId) => TryFindParameter(new PointF(x, y), out parameterId);
+    public bool TryFindParameter(float x, float y, out uint parameterId) => TryFindParameter(new PointF(x, y), out parameterId);
 
     internal override void RequestRender(Control control) => RenderRequested?.Invoke(control);
 }

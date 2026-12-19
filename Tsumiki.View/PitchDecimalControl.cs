@@ -1,7 +1,7 @@
 namespace Tsumiki.View;
 
-internal class PitchDecimalControl<T>(IRangeViewParameter<T> data, RectF control, RectF texture, int stepCount, int integerStepCount, int digitCount)
-    : DragControl<T>(data, control, texture)
+internal class PitchDecimalControl(AudioParameter data, RectF control, RectF texture, int stepCount, int integerStepCount, int digitCount)
+    : DragControl(data, control, texture)
 {
     private readonly RectF _originalTexture = texture;
 

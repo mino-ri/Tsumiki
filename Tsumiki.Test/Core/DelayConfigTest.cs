@@ -1,3 +1,4 @@
+using VpBridge;
 using Tsumiki.Core;
 
 namespace Tsumiki.Test.Core;
@@ -7,7 +8,7 @@ public static class DelayConfigTest
     [Fact]
     public static void DelayConfig_通常のパラメータで正常に動作()
     {
-        var unit = new DelayDelayUnit
+        var unit = new DelayUnitUnit(1, 0, "Test", new AudioModel("Test"))
         {
             Delay = 250,
             Feedback = 0.5f,
@@ -27,7 +28,7 @@ public static class DelayConfigTest
     [Fact]
     public static void DelayConfig_最小ディレイ時間でも正常に動作()
     {
-        var unit = new DelayDelayUnit
+        var unit = new DelayUnitUnit(1, 0, "Test", new AudioModel("Test"))
         {
             Delay = 2,
             Feedback = 0.5f,
@@ -46,7 +47,7 @@ public static class DelayConfigTest
     [Fact]
     public static void DelayConfig_最大ディレイ時間でも正常に動作()
     {
-        var unit = new DelayDelayUnit
+        var unit = new DelayUnitUnit(1, 0, "Test", new AudioModel("Test"))
         {
             Delay = 500,
             Feedback = 0.5f,
@@ -64,7 +65,7 @@ public static class DelayConfigTest
     [Fact]
     public static void DelayConfig_フィードバック0でも正常に動作()
     {
-        var unit = new DelayDelayUnit
+        var unit = new DelayUnitUnit(1, 0, "Test", new AudioModel("Test"))
         {
             Delay = 250,
             Feedback = 0.0f,
@@ -81,7 +82,7 @@ public static class DelayConfigTest
     [Fact]
     public static void DelayConfig_フィードバック1でも正常に動作()
     {
-        var unit = new DelayDelayUnit
+        var unit = new DelayUnitUnit(1, 0, "Test", new AudioModel("Test"))
         {
             Delay = 250,
             Feedback = 1.0f,
@@ -98,7 +99,7 @@ public static class DelayConfigTest
     [Fact]
     public static void DelayConfig_クロスフィードバックが反映される()
     {
-        var unitNoCross = new DelayDelayUnit
+        var unitNoCross = new DelayUnitUnit(1, 0, "Test", new AudioModel("Test"))
         {
             Delay = 250,
             Feedback = 0.5f,
@@ -106,7 +107,7 @@ public static class DelayConfigTest
             LowCut = 50,
             HighCut = 90
         };
-        var unitCross = new DelayDelayUnit
+        var unitCross = new DelayUnitUnit(1, 0, "Test", new AudioModel("Test"))
         {
             Delay = 250,
             Feedback = 0.5f,
@@ -125,7 +126,7 @@ public static class DelayConfigTest
     [Fact]
     public static void DelayConfig_フィルター設定が反映される()
     {
-        var unit = new DelayDelayUnit
+        var unit = new DelayUnitUnit(1, 0, "Test", new AudioModel("Test"))
         {
             Delay = 250,
             Feedback = 0.5f,

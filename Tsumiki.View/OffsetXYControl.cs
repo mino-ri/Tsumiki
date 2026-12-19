@@ -1,9 +1,9 @@
 namespace Tsumiki.View;
 
-internal class OffsetXYControl<TX, TY>(
-    IViewParameter offset,
-    IRangeViewParameter<TX> xData,
-    IRangeViewParameter<TY> yData,
+internal class OffsetXYControl(
+    AudioParameter offset,
+    AudioParameter xData,
+    AudioParameter yData,
     SizeF offsetSize,
     RectF control,
     RectF texture)
@@ -22,9 +22,9 @@ internal class OffsetXYControl<TX, TY>(
     private double _dragStartX;
     private double _dragStartY;
 
-    public IViewParameter OffsetData { get; } = offset;
-    public IRangeViewParameter<TX> XData { get; } = xData;
-    public IRangeViewParameter<TY> YData { get; } = yData;
+    public AudioParameter OffsetData { get; } = offset;
+    public AudioParameter XData { get; } = xData;
+    public AudioParameter YData { get; } = yData;
 
     private void Recalculate()
     {
@@ -108,25 +108,25 @@ internal class OffsetXYControl<TX, TY>(
         context.DrawImage(in _controlRect, in texture);
     }
 
-    public override void OnParameterChanged(int parameterId)
+    public override void OnParameterChanged(uint parameterId)
     {
-        if (parameterId != OffsetData.Id && parameterId != XData.Id && parameterId != YData.Id) return;
+        if (parameterId != OffsetData.ParameterId && parameterId != XData.ParameterId && parameterId != YData.ParameterId) return;
 
         RequestRender();
     }
 
-    internal override bool TryFindParameter(PointF point, out int parameterId)
+    internal override bool TryFindParameter(PointF point, out uint parameterId)
     {
         var range = _controlRect - GlobalRect.Location;
         if (range.Left <= point.X && point.X <= range.Right)
         {
-            parameterId = YData.Id;
+            parameterId = YData.ParameterId;
             return true;
         }
 
         if (range.Top <= point.Y && point.Y <= range.Bottom)
         {
-            parameterId = XData.Id;
+            parameterId = XData.ParameterId;
             return true;
         }
 

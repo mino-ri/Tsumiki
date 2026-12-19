@@ -10,14 +10,14 @@ internal class TabSwitcher(TabPageType tabPageType, RectF control, RectF texture
         Parent?.SetTabPageType(tabPageType);
     }
 
-    public override void OnParameterChanged(int parameterId) { }
+    public override void OnParameterChanged(uint parameterId) { }
 
     internal override void RenderCore(IDrawingContext context)
     {
         context.DrawImage(in GlobalRect, in texture);
     }
 
-    internal override bool TryFindParameter(PointF point, out int parameterId)
+    internal override bool TryFindParameter(PointF point, out uint parameterId)
     {
         parameterId = 0;
         return false;

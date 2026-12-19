@@ -27,13 +27,16 @@
   </PropertyGroup>
   
   <ItemGroup>
-    <PackageReference Include="NPlug" Version="0.4.0.377" />
+    <PackageReference Include="VpBridge" Version="1.0.2" />
   </ItemGroup>
   
   <ItemGroup>
     <ProjectReference Include="..\Tsumiki.Core\Tsumiki.Core.csproj" />
-    <ProjectReference Include="..\Tsumiki.SourceGenerator\Tsumiki.SourceGenerator.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
     <ProjectReference Include="..\Tsumiki.View.Win\Tsumiki.View.Win.csproj" />
     <ProjectReference Include="..\Tsumiki.View\Tsumiki.View.csproj" />
   </ItemGroup>
+
+  <Target Name="RenameNativeBinaryToVst3" AfterTargets="CopyNativeBinary">
+    <Move SourceFiles="$(PublishDir)$(TargetName).dll" DestinationFiles="$(PublishDir)$(TargetName).vst3" />
+  </Target>
 </Project>

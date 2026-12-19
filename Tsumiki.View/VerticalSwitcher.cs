@@ -1,7 +1,7 @@
 namespace Tsumiki.View;
 
-internal class VerticalSwitcher<T>(IRangeViewParameter<T> data, RectF control, RectF texture, int yCount, int offset)
-    : DragControl<T>(data, control, texture)
+internal class VerticalSwitcher(AudioParameter data, RectF control, RectF texture, int yCount, int offset)
+    : DragControl(data, control, texture)
 {
     private readonly RectF _originalTexture = texture;
     private readonly int _stepCount = data.StepCount == 0 ? 128 : data.StepCount;

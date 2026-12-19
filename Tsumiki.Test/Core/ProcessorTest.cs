@@ -76,7 +76,7 @@ public static class ProcessorTest
         var rightOutput = new float[sampleCount];
 
         // 音声処理を実行
-        processor.ProcessMain(sampleCount, leftOutput, rightOutput);
+        processor.ProcessMain(leftOutput, rightOutput);
 
         // 出力に音が含まれているか確認（0以外の値が存在する）
         var maxLevel = 0f;
@@ -107,7 +107,7 @@ public static class ProcessorTest
         var leftOutput = new float[sampleCount];
         var rightOutput = new float[sampleCount];
 
-        processor.ProcessMain(sampleCount, leftOutput, rightOutput);
+        processor.ProcessMain(leftOutput, rightOutput);
 
         // 出力がすべて0であることを確認
         for (var i = 0; i < sampleCount; i++)
@@ -145,7 +145,7 @@ public static class ProcessorTest
         var leftOutput = new float[sampleCount];
         var rightOutput = new float[sampleCount];
 
-        processor.ProcessMain(sampleCount, leftOutput, rightOutput);
+        processor.ProcessMain(leftOutput, rightOutput);
 
         // 音が出力されることを確認
         var hasNonZeroOutput = false;
@@ -183,7 +183,7 @@ public static class ProcessorTest
         const int sampleCount = 256;
         var leftOutput1 = new float[sampleCount];
         var rightOutput1 = new float[sampleCount];
-        processor.ProcessMain(sampleCount, leftOutput1, rightOutput1);
+        processor.ProcessMain(leftOutput1, rightOutput1);
 
         // 音が出ていることを確認
         var hasNonZero1 = leftOutput1.Any(x => x != 0f);
@@ -196,7 +196,7 @@ public static class ProcessorTest
         // 2回目のバッチを処理（ノートオフ後、エンベロープがリリース段階）
         var leftOutput2 = new float[sampleCount];
         var rightOutput2 = new float[sampleCount];
-        processor.ProcessMain(sampleCount, leftOutput2, rightOutput2);
+        processor.ProcessMain(leftOutput2, rightOutput2);
 
         // まだ音が出ている（リリース中）
         var hasNonZero2 = leftOutput2.Any(x => x != 0f);
@@ -208,7 +208,7 @@ public static class ProcessorTest
         var rightOutput3 = new float[sampleCount];
         for (var i = 0; i < 100; i++)
         {
-            processor.ProcessMain(sampleCount, leftOutput3, rightOutput3);
+            processor.ProcessMain(leftOutput3, rightOutput3);
         }
 
         // 最終的には無音になる
@@ -244,7 +244,7 @@ public static class ProcessorTest
         var noteOn = new MidiNote(0, 60, 0.8f, 1);
         processor.ReserveNote(new MidiEventReservation<MidiNote>(in noteOn, 0));
 
-        processor.ProcessMain(sampleCount, leftOutput, rightOutput);
+        processor.ProcessMain(leftOutput, rightOutput);
 
         // 音が出力されることを確認
         var hasNonZeroOutput = false;
@@ -288,8 +288,8 @@ public static class ProcessorTest
         var leftOutput2 = new float[sampleCount];
         var rightOutput2 = new float[sampleCount];
 
-        processor1.ProcessMain(sampleCount, leftOutput1, rightOutput1);
-        processor2.ProcessMain(sampleCount, leftOutput2, rightOutput2);
+        processor1.ProcessMain(leftOutput1, rightOutput1);
+        processor2.ProcessMain(leftOutput2, rightOutput2);
 
         var maxLevel1 = 0f;
         var maxLevel2 = 0f;
@@ -333,8 +333,8 @@ public static class ProcessorTest
         var leftOutput2 = new float[sampleCount];
         var rightOutput2 = new float[sampleCount];
 
-        processor1.ProcessMain(sampleCount, leftOutput1, rightOutput1);
-        processor2.ProcessMain(sampleCount, leftOutput2, rightOutput2);
+        processor1.ProcessMain(leftOutput1, rightOutput1);
+        processor2.ProcessMain(leftOutput2, rightOutput2);
 
         var maxLevel1 = 0f;
         var maxLevel2 = 0f;
@@ -378,7 +378,7 @@ public static class ProcessorTest
         var leftOutput = new float[sampleCount];
         var rightOutput = new float[sampleCount];
 
-        processor.ProcessMain(sampleCount, leftOutput, rightOutput);
+        processor.ProcessMain(leftOutput, rightOutput);
 
         // 音が出力されることを確認
         var maxLevel = 0f;
@@ -412,7 +412,7 @@ public static class ProcessorTest
         var leftOutput = new float[sampleCount];
         var rightOutput = new float[sampleCount];
 
-        processor.ProcessMain(sampleCount, leftOutput, rightOutput);
+        processor.ProcessMain(leftOutput, rightOutput);
 
         // 音が出力されることを確認（最新ノートのみ）
         var hasNonZeroOutput = false;
@@ -448,7 +448,7 @@ public static class ProcessorTest
         // 複数バッチ処理
         for (var batch = 0; batch < 10; batch++)
         {
-            processor.ProcessMain(sampleCount, leftOutput, rightOutput);
+            processor.ProcessMain(leftOutput, rightOutput);
 
             // すべてのサンプルが有限値であることを確認
             for (var i = 0; i < sampleCount; i++)

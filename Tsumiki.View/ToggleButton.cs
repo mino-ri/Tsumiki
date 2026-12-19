@@ -1,7 +1,7 @@
 namespace Tsumiki.View;
 
-internal class ToggleButton(IViewParameter data, RectF control, RectF texture)
-    : Control<IViewParameter>(data, control)
+internal class ToggleButton(AudioParameter data, RectF control, RectF texture)
+    : Control<AudioParameter>(data, control)
 {
     private readonly RectF _mouseAvailableRect = control - control.Location;
     private readonly RectF _rect0 = texture;
@@ -29,16 +29,16 @@ internal class ToggleButton(IViewParameter data, RectF control, RectF texture)
         }
     }
 
-    public override void OnParameterChanged(int parameterId)
+    public override void OnParameterChanged(uint parameterId)
     {
-        if (parameterId != Data.Id) return;
+        if (parameterId != Data.ParameterId) return;
 
         RequestRender();
     }
 
-    internal override bool TryFindParameter(PointF point, out int parameterId)
+    internal override bool TryFindParameter(PointF point, out uint parameterId)
     {
-        parameterId = Data.Id;
+        parameterId = Data.ParameterId;
         return true;
     }
 }

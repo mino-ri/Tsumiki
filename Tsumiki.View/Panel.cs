@@ -35,7 +35,7 @@ public class PanelBase<T>(RectF rect) : PanelBase(rect), IEnumerable<T>
         return this;
     }
 
-    public override void OnParameterChanged(int parameterId)
+    public override void OnParameterChanged(uint parameterId)
     {
         foreach (var control in Children)
         {
@@ -43,7 +43,7 @@ public class PanelBase<T>(RectF rect) : PanelBase(rect), IEnumerable<T>
         }
     }
 
-    internal override bool TryFindParameter(PointF point, out int parameterId)
+    internal override bool TryFindParameter(PointF point, out uint parameterId)
     {
         for (var i = Children.Length - 1; i >= 0; i--)
         {

@@ -79,13 +79,13 @@ public class Processor
     }
 
     [EventTiming]
-    public void ProcessMain(int sampleCount, Span<float> leftOutput, Span<float> rightOutput)
+    public void ProcessMain(Span<float> leftOutput, Span<float> rightOutput)
     {
         var masterVolume = _config.Master;
         var delayMix = _config.Delay.Mix;
         var delaySource = 1f - delayMix;
 
-        for (var sample = 0; sample < sampleCount; sample++)
+        for (var sample = 0; sample < leftOutput.Length; sample++)
         {
             var left = 0f;
             var right = 0f;

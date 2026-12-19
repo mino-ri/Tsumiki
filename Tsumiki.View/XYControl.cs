@@ -1,6 +1,6 @@
 namespace Tsumiki.View;
 
-internal class XYControl<TX, TY>(IParameterGroup parameterGroup, IRangeViewParameter<TX> xData, IRangeViewParameter<TY> yData, RectF control, RectF texture)
+internal class XYControl(AudioModel model, AudioParameter xData, AudioParameter yData, RectF control, RectF texture)
     : Control(control)
 {
     private readonly SizeF _foregroundSize = TextureToControl(texture.Size);
@@ -15,8 +15,8 @@ internal class XYControl<TX, TY>(IParameterGroup parameterGroup, IRangeViewParam
     private double _dragStartX;
     private double _dragStartY;
 
-    public IRangeViewParameter<TX> XData { get; } = xData;
-    public IRangeViewParameter<TY> YData { get; } = yData;
+    public AudioParameter XData { get; } = xData;
+    public AudioParameter YData { get; } = yData;
 
     private void Recalculate()
     {
@@ -40,7 +40,7 @@ internal class XYControl<TX, TY>(IParameterGroup parameterGroup, IRangeViewParam
 
         if (_xDragging && _yDragging)
         {
-            parameterGroup.BeginGroupEdit();
+            model.BeginGroupEdit();
         }
         else if (_xDragging && !_yDragging)
         {
@@ -56,7 +56,7 @@ internal class XYControl<TX, TY>(IParameterGroup parameterGroup, IRangeViewParam
     {
         if (_xDragging && _yDragging)
         {
-            parameterGroup.EndGroupEdit();
+            model.EndGroupEdit();
         }
         else if (_xDragging && !_yDragging)
         {
@@ -121,7 +121,7 @@ internal class XYControl<TX, TY>(IParameterGroup parameterGroup, IRangeViewParam
 
     internal override void OnLeftButtonDoubleClick(PointF point)
     {
-        parameterGroup.BeginGroupEdit();
+        model.BeginGroupEdit();
         XData.BeginEdit();
         XData.NormalizedValue = XData.DefaultNormalizedValue;
         XData.EndEdit();
@@ -129,7 +129,7 @@ internal class XYControl<TX, TY>(IParameterGroup parameterGroup, IRangeViewParam
         YData.BeginEdit();
         YData.NormalizedValue = YData.DefaultNormalizedValue;
         YData.EndEdit();
-        parameterGroup.EndGroupEdit();
+        model.EndGroupEdit();
 
         RequestRender();
     }
@@ -140,25 +140,25 @@ internal class XYControl<TX, TY>(IParameterGroup parameterGroup, IRangeViewParam
         context.DrawImage(in _controlRect, in texture);
     }
 
-    public override void OnParameterChanged(int parameterId)
+    public override void OnParameterChanged(uint parameterId)
     {
-        if (parameterId != XData.Id && parameterId != YData.Id) return;
+        if (parameterId != XData.ParameterId && parameterId != YData.ParameterId) return;
 
         RequestRender();
     }
 
-    internal override bool TryFindParameter(PointF point, out int parameterId)
+    internal override bool TryFindParameter(PointF point, out uint parameterId)
     {
         var range = _controlRect - GlobalRect.Location;
         if (range.Left <= point.X && point.X <= range.Right)
         {
-            parameterId = YData.Id;
+            parameterId = YData.ParameterId;
             return true;
         }
 
         if (range.Top <= point.Y && point.Y <= range.Bottom)
         {
-            parameterId = XData.Id;
+            parameterId = XData.ParameterId;
             return true;
         }
 

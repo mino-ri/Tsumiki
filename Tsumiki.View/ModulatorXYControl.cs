@@ -1,22 +1,22 @@
 namespace Tsumiki.View;
 
-internal class ModulatorXYControl : XYControl<float, float>
+internal class ModulatorXYControl : XYControl
 {
     private readonly RectF _backgroundRect;
-    private readonly IRangeViewParameter<double>? _pitch;
-    private readonly IViewParameter<bool>? _sync;
-    private readonly IViewParameter _level;
+    private readonly ContinuousAudioParameter? _pitch;
+    private readonly BoolAudioParameter? _sync;
+    private readonly AudioParameter _level;
 
     public ModulatorXYControl(
-        IParameterGroup parameterGroup,
-        IRangeViewParameter<float> shapeX,
-        IRangeViewParameter<float> shapeY,
-        IRangeViewParameter<double>? pitch,
-        IViewParameter<bool>? sync,
-        IViewParameter level,
+        AudioModel model,
+        AudioParameter shapeX,
+        AudioParameter shapeY,
+        ContinuousAudioParameter? pitch,
+        BoolAudioParameter? sync,
+        AudioParameter level,
         RectF control,
         RectF texture)
-        : base(parameterGroup, shapeX, shapeY, control, texture)
+        : base(model, shapeX, shapeY, control, texture)
     {
         var textureSize = TextureToControl(texture.Size);
         var motionSize = control.Size - textureSize;
@@ -34,13 +34,13 @@ internal class ModulatorXYControl : XYControl<float, float>
     private const float MinX = 1f / 32768f;
     private const float MaxX = 1f - MinX;
 
-    public override void OnParameterChanged(int parameterId)
+    public override void OnParameterChanged(uint parameterId)
     {
-        if (parameterId != XData.Id &&
-            parameterId != YData.Id &&
-            parameterId != _level.Id &&
-            parameterId != _pitch?.Id &&
-            parameterId != _sync?.Id)
+        if (parameterId != XData.ParameterId &&
+            parameterId != YData.ParameterId &&
+            parameterId != _level.ParameterId &&
+            parameterId != _pitch?.ParameterId &&
+            parameterId != _sync?.ParameterId)
             return;
 
         RequestRender();
@@ -53,7 +53,7 @@ internal class ModulatorXYControl : XYControl<float, float>
             context.DrawModulatorGraph(_backgroundRect + GlobalRect.Location, new GraphParameters
             {
                 X = Math.Clamp((float)XData.NormalizedValue, MinX, MaxX),
-                Y = YData.Value,
+                Y = (float)YData.PlainValue,
                 Pitch = (float)((_pitch?.Value ?? 1.0) * 2.0),
                 Period = (_sync?.Value ?? false) ? 0.5f : 1f,
             });

@@ -22,7 +22,7 @@ public partial class TsumikiPage
     private static RectF DelayBar => PixelToTexture(1930, 900, 30, 180);
     private static RectF DigitMiddle => PixelToTexture(2080, 0, 30, 60);
 
-    public static TsumikiPage Create(ITsumikiViewModel data)
+    public static TsumikiPage Create(TsumikiModel data)
     {
         TsumikiPage page = [
             new TabPageControl(TabPageType.Main)
@@ -37,30 +37,30 @@ public partial class TsumikiPage
                 Modulator(PixelToControl(120, 800, 1560, 240), data, data.B2),
 
                 // Filter
-                new FilterXYControl(data, data.Filter.Cutoff, data.Filter.Resonance, PixelToControl(120, 1040, 510, 240), XYControl),
-                new VerticalSlider<float>(data.Filter.Mix, PixelToControl(630, 1040, 90, 240), VerticalSlider),
+                new FilterXYControl(data, data.Filter.CutoffParameter, data.Filter.ResonanceParameter, PixelToControl(120, 1040, 510, 240), XYControl),
+                new VerticalSlider(data.Filter.MixParameter, PixelToControl(630, 1040, 90, 240), VerticalSlider),
 
                 // Delay
-                new DelayPanel(data.Delay.Delay, data.Delay.Feedback, PixelToControl(840, 1040, 600, 240), PixelToControl(30, 30, 330, 180), DelayBar)
+                new DelayPanel(data.Delay.DelayParameter, data.Delay.FeedbackParameter, PixelToControl(840, 1040, 600, 240), PixelToControl(30, 30, 330, 180), DelayBar)
                 {
-                    new XYControl<int, float>(data, data.Delay.Delay, data.Delay.Feedback, PixelToControl(0, 0, 390, 240), XYControl),
-                    new ToggleButton(data.Delay.Cross, PixelToControl(405, 15, 90, 90), DelayCrossSwitcher),
-                    new VerticalSlider<float>(data.Delay.Mix, PixelToControl(510, 0, 90, 240), VerticalSlider),
+                    new XYControl(data, data.Delay.DelayParameter, data.Delay.FeedbackParameter, PixelToControl(0, 0, 390, 240), XYControl),
+                    new ToggleButton(data.Delay.CrossParameter, PixelToControl(405, 15, 90, 90), DelayCrossSwitcher),
+                    new VerticalSlider(data.Delay.MixParameter, PixelToControl(510, 0, 90, 240), VerticalSlider),
                 },
 
                 // Input
-                new VerticalSwitcher<int>(data.Input.Octave, PixelToControl(1815, 95, 90, 90), NumberSwitcher, 3, 0),
-                new VerticalSwitcher<int>(data.Input.Bend, PixelToControl(1815, 215, 90, 90), NumberSwitcher, 3, 8),
+                new VerticalSwitcher(data.Input.OctaveParameter, PixelToControl(1815, 95, 90, 90), NumberSwitcher, 3, 0),
+                new VerticalSwitcher(data.Input.BendParameter, PixelToControl(1815, 215, 90, 90), NumberSwitcher, 3, 8),
 
                 // Glide
-                new GlideSlider(data.Input.Glide, PixelToControl(1815, 320, 90, 240), VerticalSlider),
+                new GlideSlider(data.Input.GlideParameter, PixelToControl(1815, 320, 90, 240), VerticalSlider),
 
                 // Stack
-                new VerticalSlider<float>(data.Master, PixelToControl(1575, 1040, 90, 240), VerticalSlider),
-                new ToggleButton(data.Input.StackMode, PixelToControl(1815, 575, 90, 90), StackTypeSwitcher),
-                new VerticalSwitcher<int>(data.Input.Stack, PixelToControl(1815, 695, 90, 90), NumberSwitcher, 3, 9),
-                new VerticalSlider<int>(data.Input.StackDetune, PixelToControl(1815, 800, 90, 240), VerticalSlider),
-                new VerticalSlider<float>(data.Input.StackStereo, PixelToControl(1815, 1040, 90, 240), VerticalSlider),
+                new VerticalSlider(data.MasterParameter, PixelToControl(1575, 1040, 90, 240), VerticalSlider),
+                new ToggleButton(data.Input.StackModeParameter, PixelToControl(1815, 575, 90, 90), StackTypeSwitcher),
+                new VerticalSwitcher(data.Input.StackParameter, PixelToControl(1815, 695, 90, 90), NumberSwitcher, 3, 9),
+                new VerticalSlider(data.Input.StackDetuneParameter, PixelToControl(1815, 800, 90, 240), VerticalSlider),
+                new VerticalSlider(data.Input.StackStereoParameter, PixelToControl(1815, 1040, 90, 240), VerticalSlider),
             },
             new TabPageControl(TabPageType.Modulation)
             {
@@ -92,15 +92,15 @@ public partial class TsumikiPage
                 new TabSwitcher(TabPageType.Modulation, PixelToControl(150, 0, 150, 80), PixelToTexture(2260, 1000, 150, 80)),
 
                 // Basic
-                new DigitControl(data.Tuning.Root, PixelToControl(15, 140, 30, 60), DigitMiddle, 100),
-                new DigitControl(data.Tuning.Root, PixelToControl(45, 140, 30, 60), DigitMiddle, 10),
-                new DigitControl(data.Tuning.Root, PixelToControl(75, 140, 30, 60), DigitMiddle, 1),
-                new DigitControl(data.Tuning.KeyPeriod, PixelToControl(135, 140, 30, 60), DigitMiddle, 100),
-                new DigitControl(data.Tuning.KeyPeriod, PixelToControl(165, 140, 30, 60), DigitMiddle, 10),
-                new DigitControl(data.Tuning.KeyPeriod, PixelToControl(195, 140, 30, 60), DigitMiddle, 1),
+                new DigitControl(data.Tuning.RootParameter, PixelToControl(15, 140, 30, 60), DigitMiddle, 100),
+                new DigitControl(data.Tuning.RootParameter, PixelToControl(45, 140, 30, 60), DigitMiddle, 10),
+                new DigitControl(data.Tuning.RootParameter, PixelToControl(75, 140, 30, 60), DigitMiddle, 1),
+                new DigitControl(data.Tuning.KeyPeriodParameter, PixelToControl(135, 140, 30, 60), DigitMiddle, 100),
+                new DigitControl(data.Tuning.KeyPeriodParameter, PixelToControl(165, 140, 30, 60), DigitMiddle, 10),
+                new DigitControl(data.Tuning.KeyPeriodParameter, PixelToControl(195, 140, 30, 60), DigitMiddle, 1),
 
                 // Hidden
-                new VerticalSwitcher<SaveMode>(data.SaveMode, PixelToControl(270, 140, 60, 60), PixelToTexture(2080, 120, 60, 60), 1, 0),
+                new VerticalSwitcher(data.SaveModeParameter, PixelToControl(270, 140, 60, 60), PixelToTexture(2080, 120, 60, 60), 1, 0),
 
                 // View
                 new ChannelNumber(PixelToControl(0, 230, 105, 105), PixelToTexture(360, 80, 105, 105), PixelToTexture(1140, 80, 105, 105), 150f / PixelTextureHeight, data.Tuning),
@@ -133,119 +133,119 @@ public partial class TsumikiPage
         return page;
     }
 
-    private static Panel Carrier(RectF rect, IParameterGroup parameterGroup, ICarrierViewModel carrier, IModulatorViewModel modulator)
+    private static Panel Carrier(RectF rect, AudioModel model, CarrierUnitUnit carrier, ModulatorUnitUnit modulator)
     {
         return new(rect)
         {
-            new PitchIntegerControl<double>(carrier.Pitch, PixelToControl(15, 60, 105, 90), PitchDigit, 3, 0, 16),
-            new PitchDecimalControl<double>(carrier.Pitch, PixelToControl(35, 150, 25, 30), PitchDecimal, 16000, 16, 160),
-            new PitchDecimalControl<double>(carrier.Pitch, PixelToControl(60, 150, 25, 30), PitchDecimal, 16000, 16, 1600),
-            new PitchDecimalControl<double>(carrier.Pitch, PixelToControl(85, 150, 25, 30), PitchDecimal, 16000, 16, 16000),
-            new ToggleButton(carrier.Sync, PixelToControl(135, 15, 90, 90), SyncSwitcher),
+            new PitchIntegerControl(carrier.PitchParameter, PixelToControl(15, 60, 105, 90), PitchDigit, 3, 0, 16),
+            new PitchDecimalControl(carrier.PitchParameter, PixelToControl(35, 150, 25, 30), PitchDecimal, 16000, 16, 160),
+            new PitchDecimalControl(carrier.PitchParameter, PixelToControl(60, 150, 25, 30), PitchDecimal, 16000, 16, 1600),
+            new PitchDecimalControl(carrier.PitchParameter, PixelToControl(85, 150, 25, 30), PitchDecimal, 16000, 16, 16000),
+            new ToggleButton(carrier.SyncParameter, PixelToControl(135, 15, 90, 90), SyncSwitcher),
             new CarrierXYControl(
-                parameterGroup,
-                carrier.ShapeX, carrier.ShapeY, carrier.Pitch, carrier.Sync, carrier.Level,
-                modulator.ShapeX, modulator.ShapeY, modulator.Pitch, modulator.Sync, modulator.Level,
+                model,
+                carrier.ShapeXParameter, carrier.ShapeYParameter, carrier.PitchParameter, carrier.SyncParameter, carrier.LevelParameter,
+                modulator.ShapeXParameter, modulator.ShapeYParameter, modulator.PitchParameter, modulator.SyncParameter, modulator.LevelParameter,
                 PixelToControl(240, 0, 600, 240), XYControl),
-            new HorizontalSlider<float>(carrier.Pan, PixelToControl(1320, 75, 240, 90), HorizontalSlider),
-            new EnvelopePanel(carrier.Attack, carrier.Decay, carrier.Sustain, carrier.Release, carrier.Level,
+            new HorizontalSlider(carrier.PanParameter, PixelToControl(1320, 75, 240, 90), HorizontalSlider),
+            new EnvelopePanel(carrier.AttackParameter, carrier.DecayParameter, carrier.SustainParameter, carrier.ReleaseParameter, carrier.LevelParameter,
                 PixelToControl(840, 0, 480, 240), PixelToControl(30, 60, 360, 120), Attack, Decay, Under)
             {
-                new VerticalSlider<float>(carrier.Level, PixelToControl(390, 0, 90, 240), VerticalSlider),
-                new OffsetXYControl<int, float>(carrier.Attack, carrier.Decay, carrier.Sustain,
+                new VerticalSlider(carrier.LevelParameter, PixelToControl(390, 0, 90, 240), VerticalSlider),
+                new OffsetXYControl(carrier.AttackParameter, carrier.DecayParameter, carrier.SustainParameter,
                     PixelToControlSize(120, 0), PixelToControl(0, 30, 300, 180), XYControl),
-                new HorizontalSlider<int>(carrier.Attack, PixelToControl(0, 0, 180, 60), AttackSlider,
+                new HorizontalSlider(carrier.AttackParameter, PixelToControl(0, 0, 180, 60), AttackSlider,
                     false, PixelControlWidth / 120.0),
-                new HorizontalSlider<int>(carrier.Release, PixelToControl(240, 180, 180, 60), ReleaseSlider,
+                new HorizontalSlider(carrier.ReleaseParameter, PixelToControl(240, 180, 180, 60), ReleaseSlider,
                     false, PixelControlWidth / 120.0),
             },
         };
     }
 
-    private static Panel Modulator(RectF rect, IParameterGroup parameterGroup, IModulatorViewModel modulator)
+    private static Panel Modulator(RectF rect, AudioModel model, ModulatorUnitUnit modulator)
     {
         return new(rect)
         {
-            new PitchIntegerControl<double>(modulator.Pitch, PixelToControl(15, 60, 105, 90), PitchDigit, 3, 0, 16),
-            new PitchDecimalControl<double>(modulator.Pitch, PixelToControl(35, 150, 25, 30), PitchDecimal, 16000, 16, 160),
-            new PitchDecimalControl<double>(modulator.Pitch, PixelToControl(60, 150, 25, 30), PitchDecimal, 16000, 160, 1600),
-            new PitchDecimalControl<double>(modulator.Pitch, PixelToControl(85, 150, 25, 30), PitchDecimal, 16000, 1600, 16000),
-            new ToggleButton(modulator.Sync, PixelToControl(135, 15, 90, 90), SyncSwitcher),
-            new ModulatorXYControl(parameterGroup, modulator.ShapeX, modulator.ShapeY, modulator.Pitch, modulator.Sync, modulator.Level,
+            new PitchIntegerControl(modulator.PitchParameter, PixelToControl(15, 60, 105, 90), PitchDigit, 3, 0, 16),
+            new PitchDecimalControl(modulator.PitchParameter, PixelToControl(35, 150, 25, 30), PitchDecimal, 16000, 16, 160),
+            new PitchDecimalControl(modulator.PitchParameter, PixelToControl(60, 150, 25, 30), PitchDecimal, 16000, 160, 1600),
+            new PitchDecimalControl(modulator.PitchParameter, PixelToControl(85, 150, 25, 30), PitchDecimal, 16000, 1600, 16000),
+            new ToggleButton(modulator.SyncParameter, PixelToControl(135, 15, 90, 90), SyncSwitcher),
+            new ModulatorXYControl(model, modulator.ShapeXParameter, modulator.ShapeYParameter, modulator.PitchParameter, modulator.SyncParameter, modulator.LevelParameter,
                 PixelToControl(240, 0, 600, 240), XYControl),
-            new EnvelopePanel(modulator.Attack, modulator.Decay, modulator.Sustain, modulator.Release, modulator.Level,
+            new EnvelopePanel(modulator.AttackParameter, modulator.DecayParameter, modulator.SustainParameter, modulator.ReleaseParameter, modulator.LevelParameter,
                 PixelToControl(840, 0, 480, 240), PixelToControl(30, 60, 360, 120), Attack, Decay, Under)
             {
-                new VerticalSlider<float>(modulator.Level, PixelToControl(390, 0, 90, 240), VerticalSlider),
-                new OffsetXYControl<int, float>(modulator.Attack, modulator.Decay, modulator.Sustain,
+                new VerticalSlider(modulator.LevelParameter, PixelToControl(390, 0, 90, 240), VerticalSlider),
+                new OffsetXYControl(modulator.AttackParameter, modulator.DecayParameter, modulator.SustainParameter,
                     PixelToControlSize(120, 0), PixelToControl(0, 30, 300, 180), XYControl),
-                new HorizontalSlider<int>(modulator.Attack, PixelToControl(0, 0, 180, 60), AttackSlider,
+                new HorizontalSlider(modulator.AttackParameter, PixelToControl(0, 0, 180, 60), AttackSlider,
                     false, PixelControlWidth / 120.0),
-                new HorizontalSlider<int>(modulator.Release, PixelToControl(240, 180, 180, 60), ReleaseSlider,
+                new HorizontalSlider(modulator.ReleaseParameter, PixelToControl(240, 180, 180, 60), ReleaseSlider,
                     false, PixelControlWidth / 120.0),
             },
         };
     }
 
-    private static Panel Lfo(IParameterGroup parameterGroup, ILfoViewModel lfo)
+    private static Panel Lfo(AudioModel model, LfoUnitUnit lfo)
     {
         return new(PixelToControl(120, 80, 840, 240))
         {
-            new PitchDecimalControl<double>(lfo.Speed, PixelToControl(0, 75, 60, 60), PixelToTexture(1930, 15, 60, 60), 80000, 80, 8),
-            new PitchDecimalControl<double>(lfo.Speed, PixelToControl(60, 75, 60, 60), PixelToTexture(1930, 105, 60, 60), 80000, 80, 80),
-            new PitchDecimalControl<double>(lfo.Speed, PixelToControl(35, 150, 25, 30), LfoSpeedDecimal, 80000, 80, 800),
-            new PitchDecimalControl<double>(lfo.Speed, PixelToControl(60, 150, 25, 30), LfoSpeedDecimal, 80000, 800, 8000),
-            new PitchDecimalControl<double>(lfo.Speed, PixelToControl(85, 150, 25, 30), LfoSpeedDecimal, 80000, 8000, 80000),
-            new ModulatorXYControl(parameterGroup, lfo.ShapeX, lfo.ShapeY, null, null, lfo.Level,
+            new PitchDecimalControl(lfo.SpeedParameter, PixelToControl(0, 75, 60, 60), PixelToTexture(1930, 15, 60, 60), 80000, 80, 8),
+            new PitchDecimalControl(lfo.SpeedParameter, PixelToControl(60, 75, 60, 60), PixelToTexture(1930, 105, 60, 60), 80000, 80, 80),
+            new PitchDecimalControl(lfo.SpeedParameter, PixelToControl(35, 150, 25, 30), LfoSpeedDecimal, 80000, 80, 800),
+            new PitchDecimalControl(lfo.SpeedParameter, PixelToControl(60, 150, 25, 30), LfoSpeedDecimal, 80000, 800, 8000),
+            new PitchDecimalControl(lfo.SpeedParameter, PixelToControl(85, 150, 25, 30), LfoSpeedDecimal, 80000, 8000, 80000),
+            new ModulatorXYControl(model, lfo.ShapeXParameter, lfo.ShapeYParameter, null, null, lfo.LevelParameter,
                 PixelToControl(150, 0, 600, 240), XYControl),
-            new VerticalSlider<float>(lfo.Level, PixelToControl(750, 0, 90, 240), VerticalSlider),
+            new VerticalSlider(lfo.LevelParameter, PixelToControl(750, 0, 90, 240), VerticalSlider),
         };
     }
 
-    private static EnvelopePanel ModulationEnvelope(IModulationEnvelopeViewModel env)
+    private static EnvelopePanel ModulationEnvelope(ModulationEnvelopeUnitUnit env)
     {
-        return new(env.Attack, env.Decay, env.Sustain, env.Release, env.Level,
+        return new(env.AttackParameter, env.DecayParameter, env.SustainParameter, env.ReleaseParameter, env.LevelParameter,
             PixelToControl(1080, 80, 840, 240), PixelToControl(30, 60, 720, 120),
             PixelToTexture(1930, 840, 240, 120), PixelToTexture(2200, 840, 240, 120), PixelToTexture(2170, 930, 30, 30))
         {
-            new VerticalSlider<float>(env.Level, PixelToControl(750, 0, 90, 240), VerticalSlider),
-            new OffsetXYControl<int, float>(env.Attack, env.Decay, env.Sustain,
+            new VerticalSlider(env.LevelParameter, PixelToControl(750, 0, 90, 240), VerticalSlider),
+            new OffsetXYControl(env.AttackParameter, env.DecayParameter, env.SustainParameter,
                 PixelToControlSize(240, 0), PixelToControl(0, 30, 540, 180), XYControl),
-            new HorizontalSlider<int>(env.Attack, PixelToControl(0, 0, 300, 60), AttackSlider,
+            new HorizontalSlider(env.AttackParameter, PixelToControl(0, 0, 300, 60), AttackSlider,
                 false, PixelControlWidth / 240.0),
-            new HorizontalSlider<int>(env.Release, PixelToControl(480, 180, 300, 60), ReleaseSlider,
+            new HorizontalSlider(env.ReleaseParameter, PixelToControl(480, 180, 300, 60), ReleaseSlider,
                 false, PixelControlWidth / 240.0),
         };
     }
 
-    private static Panel ModulationSource(RectF control, RectF background, IModulationSourceViewModel source)
+    private static Panel ModulationSource(RectF control, RectF background, ModulationSourceUnitUnit source)
     {
         return new Panel(control)
         {
-            new ModulationVerticalSlider(source.Lfo, PixelToControl(0, 0, 120, 160), background, VerticalSlider),
-            new ModulationVerticalSlider(source.Env, PixelToControl(0, 160, 120, 160), background, VerticalSlider),
-            new ModulationVerticalSlider(source.Wheel, PixelToControl(0, 320, 120, 160), background, VerticalSlider),
-            new ModulationVerticalSlider(source.Velocity, PixelToControl(0, 480, 120, 160), background, VerticalSlider),
-            new ModulationVerticalSlider(source.Pressure, PixelToControl(0, 640, 120, 160), background, VerticalSlider),
+            new ModulationVerticalSlider(source.LfoParameter, PixelToControl(0, 0, 120, 160), background, VerticalSlider),
+            new ModulationVerticalSlider(source.EnvParameter, PixelToControl(0, 160, 120, 160), background, VerticalSlider),
+            new ModulationVerticalSlider(source.WheelParameter, PixelToControl(0, 320, 120, 160), background, VerticalSlider),
+            new ModulationVerticalSlider(source.VelocityParameter, PixelToControl(0, 480, 120, 160), background, VerticalSlider),
+            new ModulationVerticalSlider(source.PressureParameter, PixelToControl(0, 640, 120, 160), background, VerticalSlider),
         };
     }
 
-    private static Panel ChannelTuning(RectF control, IParameterGroup parameterGroup, IChannelTuningViewModel tuning)
+    private static Panel ChannelTuning(RectF control, AudioModel model, ChannelTuningUnitUnit tuning)
     {
         return new Panel(control)
         {
             // Offset
-            new DigitControl(tuning.Offset, PixelToControl(195, 60, 30, 60), DigitMiddle, 100),
-            new DigitControl(tuning.Offset, PixelToControl(225, 60, 30, 60), DigitMiddle, 10),
-            new DigitControl(tuning.Offset, PixelToControl(255, 60, 30, 60), DigitMiddle, 1),
-            TuningValue(PixelToControl(15, 55, 165, 70), parameterGroup, tuning.RatioN, tuning.RatioD, tuning.RatioPn, tuning.RatioPd),
-            TuningValue(PixelToControl(300, 55, 165, 70), parameterGroup, tuning.GeneratorN, tuning.GeneratorD, tuning.GeneratorPn, tuning.GeneratorPd),
-            TuningValue(PixelToControl(480, 55, 165, 70), parameterGroup, tuning.PeriodN, tuning.PeriodD, tuning.PeriodPn, tuning.PeriodPd),
+            new DigitControl(tuning.OffsetParameter, PixelToControl(195, 60, 30, 60), DigitMiddle, 100),
+            new DigitControl(tuning.OffsetParameter, PixelToControl(225, 60, 30, 60), DigitMiddle, 10),
+            new DigitControl(tuning.OffsetParameter, PixelToControl(255, 60, 30, 60), DigitMiddle, 1),
+            TuningValue(PixelToControl(15, 55, 165, 70), model, tuning.RatioNParameter, tuning.RatioDParameter, tuning.RatioPnParameter, tuning.RatioPdParameter),
+            TuningValue(PixelToControl(300, 55, 165, 70), model, tuning.GeneratorNParameter, tuning.GeneratorDParameter, tuning.GeneratorPnParameter, tuning.GeneratorPdParameter),
+            TuningValue(PixelToControl(480, 55, 165, 70), model, tuning.PeriodNParameter, tuning.PeriodDParameter, tuning.PeriodPnParameter, tuning.PeriodPdParameter),
         };
     }
 
-    private static TuningValueControl TuningValue(RectF control, IParameterGroup parameterGroup, IRangeViewParameter<int> n, IRangeViewParameter<int> d, IRangeViewParameter<int> pn, IRangeViewParameter<int> pd)
+    private static TuningValueControl TuningValue(RectF control, AudioModel model, DiscreteAudioParameter n, DiscreteAudioParameter d, DiscreteAudioParameter pn, DiscreteAudioParameter pd)
     {
-        return new TuningValueControl(control, parameterGroup, n, d, pn, pd);
+        return new TuningValueControl(control, model, n, d, pn, pd);
     }
 }

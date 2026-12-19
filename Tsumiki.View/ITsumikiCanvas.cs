@@ -75,8 +75,8 @@ public interface IControl : IVisual
     void OnLeftButtonDown(float x, float y);
     void OnLeftButtonUp(float x, float y);
     void OnLeftButtonDoubleClick(float x, float y);
-    void OnParameterChanged(int parameterId);
-    bool TryFindParameter(float x, float y, out int parameterId);
+    void OnParameterChanged(uint parameterId);
+    bool TryFindParameter(float x, float y, out uint parameterId);
 }
 
 public interface IVisual

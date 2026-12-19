@@ -1,3 +1,4 @@
+using VpBridge;
 using Tsumiki.Core;
 
 namespace Tsumiki.Test.Core;
@@ -7,7 +8,7 @@ public static class DelayTest
     [Fact]
     public static void TickAndRender_出力値が有限()
     {
-        var unit = new DelayDelayUnit
+        var unit = new DelayUnitUnit(1, 0, "Test", new AudioModel("Test"))
         {
             Delay = 100,
             Feedback = 0.5f,
@@ -31,7 +32,7 @@ public static class DelayTest
     [Fact]
     public static void TickAndRender_左右チャンネルが独立して動作する()
     {
-        var unit = new DelayDelayUnit
+        var unit = new DelayUnitUnit(1, 0, "Test", new AudioModel("Test"))
         {
             Delay = 10,
             Feedback = 0.0f,
@@ -77,7 +78,7 @@ public static class DelayTest
     [Fact]
     public static void TickAndRender_クロスフィードバックなしで正常に動作()
     {
-        var unit = new DelayDelayUnit
+        var unit = new DelayUnitUnit(1, 0, "Test", new AudioModel("Test"))
         {
             Delay = 100,
             Feedback = 0.5f,
@@ -101,7 +102,7 @@ public static class DelayTest
     [Fact]
     public static void TickAndRender_クロスフィードバックありで正常に動作()
     {
-        var unit = new DelayDelayUnit
+        var unit = new DelayUnitUnit(1, 0, "Test", new AudioModel("Test"))
         {
             Delay = 100,
             Feedback = 0.5f,
@@ -125,7 +126,7 @@ public static class DelayTest
     [Fact]
     public static void TickAndRender_クロスフィードバックで左右が混ざる()
     {
-        var unitNoCross = new DelayDelayUnit
+        var unitNoCross = new DelayUnitUnit(1, 0, "Test", new AudioModel("Test"))
         {
             Delay = 50, // 遅延時間を長くして、フィードバックが回るようにする
             Feedback = 0.7f, // フィードバックを高めにする
@@ -133,7 +134,7 @@ public static class DelayTest
             LowCut = 50,
             HighCut = 90
         };
-        var unitCross = new DelayDelayUnit
+        var unitCross = new DelayUnitUnit(1, 0, "Test", new AudioModel("Test"))
         {
             Delay = 50,
             Feedback = 0.7f,
@@ -189,7 +190,7 @@ public static class DelayTest
     [Fact]
     public static void TickAndRender_フィードバック最大でも発散しない()
     {
-        var unit = new DelayDelayUnit
+        var unit = new DelayUnitUnit(1, 0, "Test", new AudioModel("Test"))
         {
             Delay = 100,
             Feedback = 1.0f,
@@ -215,7 +216,7 @@ public static class DelayTest
     [Fact]
     public static void TickAndRender_変動する入力でも安定している()
     {
-        var unit = new DelayDelayUnit
+        var unit = new DelayUnitUnit(1, 0, "Test", new AudioModel("Test"))
         {
             Delay = 100,
             Feedback = 0.8f,

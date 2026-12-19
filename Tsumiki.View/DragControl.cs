@@ -1,7 +1,7 @@
 namespace Tsumiki.View;
 
-internal abstract class DragControl<T>(IRangeViewParameter<T> data, RectF control, RectF texture, bool isHitAllArea = true)
-    : Control<IRangeViewParameter<T>>(data, control)
+internal abstract class DragControl(AudioParameter data, RectF control, RectF texture, bool isHitAllArea = true)
+    : Control<AudioParameter>(data, control)
 {
     private readonly int _stepCount = data.StepCount == 0 ? 128 : data.StepCount;
     private readonly bool _isHitAllArea = isHitAllArea;
@@ -63,16 +63,16 @@ internal abstract class DragControl<T>(IRangeViewParameter<T> data, RectF contro
         return _isHitAllArea || _controlRect.Contains(point + GlobalRect.Location) ? base.FindControl(point) : null;
     }
 
-    public override void OnParameterChanged(int parameterId)
+    public override void OnParameterChanged(uint parameterId)
     {
-        if (parameterId != Data.Id) return;
+        if (parameterId != Data.ParameterId) return;
 
         RequestRender();
     }
 
-    internal override bool TryFindParameter(PointF point, out int parameterId)
+    internal override bool TryFindParameter(PointF point, out uint parameterId)
     {
-        parameterId = Data.Id;
+        parameterId = Data.ParameterId;
         return true;
     }
 }

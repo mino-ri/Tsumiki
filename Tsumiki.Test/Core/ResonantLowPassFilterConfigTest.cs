@@ -1,3 +1,4 @@
+using VpBridge;
 using Tsumiki.Core;
 
 namespace Tsumiki.Test.Core;
@@ -7,7 +8,7 @@ public static class ResonantLowPassFilterConfigTest
     [Fact]
     public static void ResonantLowPassFilterConfig_通常のパラメータで正常に動作()
     {
-        var unit = new FilterFilterUnit { Cutoff = 0, Resonance = 0.5f };
+        var unit = new FilterUnitUnit(1, 0, "Test", new AudioModel("Test")) { Cutoff = 0, Resonance = 0.5f };
         var config = new ResonantLowPassFilterConfig(unit);
 
         Assert.Equal(Math.PI * 2.0, config.Alpha, 0.0001f);
@@ -19,7 +20,7 @@ public static class ResonantLowPassFilterConfigTest
     [Fact]
     public static void ResonantLowPassFilterConfig_ピッチ最低でも発散しない()
     {
-        var unit = new FilterFilterUnit { Cutoff = -60, Resonance = 0.5f };
+        var unit = new FilterUnitUnit(1, 0, "Test", new AudioModel("Test")) { Cutoff = -60, Resonance = 0.5f };
         var config = new ResonantLowPassFilterConfig(unit);
 
         Assert.InRange(config.Alpha, 0f, 1f);
@@ -34,7 +35,7 @@ public static class ResonantLowPassFilterConfigTest
     [Fact]
     public static void ResonantLowPassFilterConfig_ピッチ最高でも発散しない()
     {
-        var unit = new FilterFilterUnit { Cutoff = 60, Resonance = 0.5f };
+        var unit = new FilterUnitUnit(1, 0, "Test", new AudioModel("Test")) { Cutoff = 60, Resonance = 0.5f };
         var config = new ResonantLowPassFilterConfig(unit);
 
         Assert.False(double.IsNaN(config.Alpha), "Alpha が NaN になっている");
@@ -48,7 +49,7 @@ public static class ResonantLowPassFilterConfigTest
     [Fact]
     public static void ResonantLowPassFilterConfig_レゾナンス最大でも発散しない()
     {
-        var unit = new FilterFilterUnit { Cutoff = 0, Resonance = 0.98f };
+        var unit = new FilterUnitUnit(1, 0, "Test", new AudioModel("Test")) { Cutoff = 0, Resonance = 0.98f };
         var config = new ResonantLowPassFilterConfig(unit);
 
         Assert.Equal(Math.PI * 2.0, config.Alpha, 0.0001f);

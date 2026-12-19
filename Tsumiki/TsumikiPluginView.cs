@@ -1,113 +1,50 @@
 using System;
-using NPlug;
+using Tsumiki.Core;
 using Tsumiki.View;
 using Tsumiki.View.Win;
+using VpBridge;
 
 namespace Tsumiki;
 
-public class TsumikiPluginView(TsumikiViewModel viewModel) : IAudioPluginView
+public class TsumikiPluginView(TsumikiModel model) : IPlugView, IPlugViewContentScaleSupport, IParameterFinder
 {
-    private TsumikiPage? _page;
-    private ITsumikiCanvas? _canvas;
+    private const string HwndPlatformType = "HWND";
     private const int MinWidth = 960;
     private const int MinHeight = 640;
     private const int MaxWidth = 1920;
     private const int MaxHeight = 1280;
 
-    public ViewRectangle Size { get; private set; } = new(0, 0, MinWidth, MinHeight);
+    private TsumikiPage? _page;
+    private ITsumikiCanvas? _canvas;
+    private ViewRect _size = new() { Right = MinWidth, Bottom = MinHeight };
 
-    public bool IsPlatformTypeSupported(AudioPluginViewPlatform platform)
+    public void OnParameterChanged(uint parameterId)
     {
-        TsumikiLogger.WriteAccess([(int)platform]);
-        return platform == AudioPluginViewPlatform.Hwnd;
+        _page?.OnParameterChanged(parameterId);
     }
 
-    public void Attached(nint parent, AudioPluginViewPlatform type)
+    HResult IPlugView.IsPlatformTypeSupported(string type)
     {
-        TsumikiLogger.WriteAccess([parent, (int)type]);
+        TsumikiLogger.WriteAccess([type]);
+        return HResult.FromBool(type == HwndPlatformType);
+    }
+
+    HResult IPlugView.Attached(nint parent, string type)
+    {
+        TsumikiLogger.WriteAccess([parent, type]);
         try
         {
-            _canvas = TsumikiCanvas.Create(parent, ToTsumikiViewSize(Size), _page ??= TsumikiPage.Create(viewModel));
+            _canvas = TsumikiCanvas.Create(parent, ToTsumikiViewSize(_size), _page ??= TsumikiPage.Create(model));
+            return _canvas is null ? HResult.False : HResult.Ok;
         }
         catch (Exception ex)
         {
             TsumikiLogger.WriteException(ex);
+            return HResult.FromException(ex);
         }
     }
 
-    public bool CanResize()
-    {
-        TsumikiLogger.WriteAccess([]);
-        return true;
-    }
-
-    public bool CheckSizeConstraint(ref ViewRectangle rect)
-    {
-        TsumikiLogger.WriteAccess([rect.Left, rect.Right, rect.Top, rect.Bottom]);
-        var requestedWidth = rect.Right - rect.Left;
-        var requestedHeight = rect.Bottom - rect.Top;
-        var adjustedWidth = Math.Clamp(requestedWidth, MinWidth, MaxWidth);
-        var adjustedHeight = Math.Clamp(requestedHeight, MinHeight, MaxHeight);
-        // ウィンドウを小さくしようとしているか
-        var currentSize = Size;
-        var currentWidth = currentSize.Right - currentSize.Left;
-        var currentHeight = currentSize.Bottom - currentSize.Top;
-        var isSmaller = currentWidth <= adjustedWidth && currentHeight <= adjustedHeight;
-        var baseSize = isSmaller
-            ? Math.Min(adjustedWidth / 3, adjustedHeight / 2)
-            : Math.Max((int)Math.Ceiling(adjustedWidth / 3.0), (int)Math.Ceiling(adjustedHeight / 2.0));
-        var actualWidth = baseSize * 3;
-        var actualHeight = baseSize * 2;
-
-        if (actualWidth != requestedWidth || actualHeight != requestedHeight)
-        {
-            rect = new ViewRectangle(rect.Left, rect.Top, rect.Left + actualWidth, rect.Top + actualHeight);
-            return false;
-        }
-
-        return true;
-    }
-
-    public void OnSize(ViewRectangle newSize)
-    {
-        try
-        {
-            TsumikiLogger.WriteAccess([newSize.Left, newSize.Right, newSize.Top, newSize.Bottom]);
-            var baseSize = Math.Min((newSize.Right - newSize.Left) / 3, (newSize.Bottom - newSize.Top) / 2);
-            var actualNewSize = new ViewRectangle(newSize.Left, newSize.Top, newSize.Left + baseSize * 3, newSize.Top + baseSize * 2);
-            Size = actualNewSize;
-            _canvas?.Resize(ToTsumikiViewSize(actualNewSize));
-        }
-        catch (Exception ex)
-        {
-            TsumikiLogger.WriteException(ex);
-        }
-    }
-
-    public void OnFocus(bool state)
-    {
-        TsumikiLogger.WriteAccess([state]);
-    }
-
-    public bool OnKeyDown(ushort key, short keyCode, short modifiers)
-    {
-        TsumikiLogger.WriteAccess([key, keyCode, modifiers]);
-        return _page?.OnKeyDown((char)key, (VirtualKeyCode)keyCode, (KeyModifier)modifiers) ?? false;
-    }
-
-    public bool OnKeyUp(ushort key, short keyCode, short modifiers)
-    {
-        TsumikiLogger.WriteAccess([key, keyCode, modifiers]);
-        return _page?.OnKeyUp((char)key, (VirtualKeyCode)keyCode, (KeyModifier)modifiers) ?? false;
-    }
-
-    public bool OnWheel(float distance)
-    {
-        TsumikiLogger.WriteAccess([distance]);
-        return _page?.OnWheel(distance) ?? false;
-    }
-
-    public void Removed()
+    HResult IPlugView.Removed()
     {
         TsumikiLogger.WriteAccess([]);
         try
@@ -115,40 +52,127 @@ public class TsumikiPluginView(TsumikiViewModel viewModel) : IAudioPluginView
             _canvas?.Dispose();
             _canvas = null;
             _page = null;
+            return HResult.Ok;
         }
         catch (Exception ex)
         {
             TsumikiLogger.WriteException(ex);
+            return HResult.FromException(ex);
         }
     }
 
-    public void SetContentScaleFactor(float factor)
+    HResult IPlugView.OnWheel(float distance)
+    {
+        TsumikiLogger.WriteAccess([distance]);
+        return HResult.FromBool(_page?.OnWheel(distance) ?? false);
+    }
+
+    HResult IPlugView.OnKeyDown(char key, VpBridge.VirtualKeyCode keyCode, VpBridge.KeyModifier modifiers)
+    {
+        TsumikiLogger.WriteAccess([key, keyCode, modifiers]);
+        return HResult.FromBool(_page?.OnKeyDown(key, (View.VirtualKeyCode)keyCode, (View.KeyModifier)modifiers) ?? false);
+    }
+
+    HResult IPlugView.OnKeyUp(char key, VpBridge.VirtualKeyCode keyCode, VpBridge.KeyModifier modifiers)
+    {
+        TsumikiLogger.WriteAccess([key, keyCode, modifiers]);
+        return HResult.FromBool(_page?.OnKeyUp(key, (View.VirtualKeyCode)keyCode, (View.KeyModifier)modifiers) ?? false);
+    }
+
+    HResult IPlugView.GetSize(out ViewRect size)
+    {
+        size = _size;
+        return HResult.Ok;
+    }
+
+    HResult IPlugView.OnSize(in ViewRect newSize)
+    {
+        TsumikiLogger.WriteAccess([newSize.Left, newSize.Top, newSize.Right, newSize.Bottom]);
+        try
+        {
+            var baseSize = Math.Min(newSize.Width / 3, newSize.Height / 2);
+            _size = new ViewRect
+            {
+                Left = newSize.Left,
+                Top = newSize.Top,
+                Right = newSize.Left + baseSize * 3,
+                Bottom = newSize.Top + baseSize * 2,
+            };
+            _canvas?.Resize(ToTsumikiViewSize(_size));
+            return HResult.Ok;
+        }
+        catch (Exception ex)
+        {
+            TsumikiLogger.WriteException(ex);
+            return HResult.FromException(ex);
+        }
+    }
+
+    HResult IPlugView.OnFocus(bool state)
+    {
+        TsumikiLogger.WriteAccess([state]);
+        return HResult.Ok;
+    }
+
+    HResult IPlugView.SetFrame(IPlugFrame frame)
+    {
+        TsumikiLogger.WriteAccess([frame is not null]);
+        return HResult.Ok;
+    }
+
+    HResult IPlugView.CanResize() => HResult.True;
+
+    HResult IPlugView.CheckSizeConstraint(ref ViewRect rect)
+    {
+        TsumikiLogger.WriteAccess([rect.Left, rect.Right, rect.Top, rect.Bottom]);
+        var requestedWidth = rect.Width;
+        var requestedHeight = rect.Height;
+        var adjustedWidth = Math.Clamp(requestedWidth, MinWidth, MaxWidth);
+        var adjustedHeight = Math.Clamp(requestedHeight, MinHeight, MaxHeight);
+        // ウィンドウを小さくしようとしているか
+        var isSmaller = _size.Width <= adjustedWidth && _size.Height <= adjustedHeight;
+        var baseSize = isSmaller
+            ? Math.Min(adjustedWidth / 3, adjustedHeight / 2)
+            : Math.Max((int)Math.Ceiling(adjustedWidth / 3.0), (int)Math.Ceiling(adjustedHeight / 2.0));
+        var actualWidth = baseSize * 3;
+        var actualHeight = baseSize * 2;
+
+        if (actualWidth == requestedWidth && actualHeight == requestedHeight)
+        {
+            return HResult.True;
+        }
+
+        rect = new ViewRect
+        {
+            Left = rect.Left,
+            Top = rect.Top,
+            Right = rect.Left + actualWidth,
+            Bottom = rect.Top + actualHeight,
+        };
+        return HResult.False;
+    }
+
+    HResult IPlugViewContentScaleSupport.SetContentScaleFactor(float factor)
     {
         TsumikiLogger.WriteAccess([factor]);
+        return HResult.Ok;
     }
 
-    public void SetFrame(IAudioPluginFrame frame)
-    {
-        TsumikiLogger.WriteAccess([]);
-    }
-
-    public void OnParameterChanged(AudioParameterId parameterId)
-    {
-        _page?.OnParameterChanged(parameterId.Value);
-    }
-
-    public bool TryFindParameter(int xPos, int yPos, out AudioParameterId parameterId)
+    HResult IParameterFinder.FindParameter(int xPos, int yPos, out uint resultTag)
     {
         TsumikiLogger.WriteAccess([xPos, yPos]);
-        if (_page is not null && _page.TryFindParameter(xPos, yPos, out var id))
+        var width = _size.Width;
+        var height = _size.Height;
+        // ページ上の座標は描画領域全体を 1 とした相対座標で表される
+        if (_page is { } page && width > 0 && height > 0 &&
+            page.TryFindParameter((float)xPos / width, (float)yPos / height, out resultTag))
         {
-            parameterId = id;
-            return true;
+            return HResult.True;
         }
 
-        parameterId = default;
-        return false;
+        resultTag = 0;
+        return HResult.False;
     }
 
-    private static Rect ToTsumikiViewSize(ViewRectangle rect) => new(rect.Left, rect.Top, rect.Right, rect.Bottom);
+    private static Rect ToTsumikiViewSize(in ViewRect rect) => new(rect.Left, rect.Top, rect.Right, rect.Bottom);
 }

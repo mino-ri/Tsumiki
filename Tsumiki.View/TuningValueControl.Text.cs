@@ -2,11 +2,11 @@ namespace Tsumiki.View;
 
 internal partial class TuningValueControl(
     RectF control,
-    IParameterGroup parameterGroup,
-    IRangeViewParameter<int> n,
-    IRangeViewParameter<int> d,
-    IRangeViewParameter<int> pn,
-    IRangeViewParameter<int> pd) : Control(control)
+    AudioModel model,
+    DiscreteAudioParameter n,
+    DiscreteAudioParameter d,
+    DiscreteAudioParameter pn,
+    DiscreteAudioParameter pd) : Control(control)
 {
     private static readonly string ValidChars = "0123456789^/cv";
     private static readonly Dictionary<VirtualKeyCode, char> ValidKeyCodes = new()
@@ -78,7 +78,7 @@ internal partial class TuningValueControl(
     {
         if (_focusedPart == FocusPart.N && _nLength == 0)
         {
-            parameterGroup.BeginGroupEdit();
+            model.BeginGroupEdit();
             n.BeginEdit();
             n.NormalizedValue = n.DefaultNormalizedValue;
             n.EndEdit();
@@ -91,16 +91,16 @@ internal partial class TuningValueControl(
             pd.BeginEdit();
             pd.NormalizedValue = pd.DefaultNormalizedValue;
             pd.EndEdit();
-            parameterGroup.EndGroupEdit();
+            model.EndGroupEdit();
         }
         else
         {
-            parameterGroup.BeginGroupEdit();
+            model.BeginGroupEdit();
             SetParameter(FocusPart.N);
             SetParameter(FocusPart.D);
             SetParameter(FocusPart.Pn);
             SetParameter(FocusPart.Pd);
-            parameterGroup.EndGroupEdit();
+            model.EndGroupEdit();
 
             int GetValue(FocusPart focusPart)
             {
@@ -122,11 +122,11 @@ internal partial class TuningValueControl(
             void SetParameter(FocusPart focusPart)
             {
                 var parameter = FocusedParameter(focusPart);
-                var value = Math.Clamp(GetValue(focusPart), parameter.MinValue, parameter.MaxValue);
+                var value = Math.Clamp(GetValue(focusPart), (int)parameter.Minimum, (int)parameter.Maximum);
                 SetParameterValue(parameter, value);
             }
 
-            void SetParameterValue(IRangeViewParameter<int> parameter, int value)
+            void SetParameterValue(DiscreteAudioParameter parameter, int value)
             {
                 if (parameter.Value != value)
                 {
@@ -182,7 +182,7 @@ internal partial class TuningValueControl(
         }
     }
 
-    private IRangeViewParameter<int> FocusedParameter(FocusPart focusPart)
+    private DiscreteAudioParameter FocusedParameter(FocusPart focusPart)
     {
         return focusPart switch
         {
@@ -196,7 +196,7 @@ internal partial class TuningValueControl(
 
     private void LoadParameters()
     {
-        LoadParameters(n.Value, d.Value, pn.Value, pd.Value);
+        LoadParameters((int)n.Value, (int)d.Value, (int)pn.Value, (int)pd.Value);
     }
 
     /// <summary>パラメータから表示用データに値を読み込む</summary>
@@ -275,10 +275,10 @@ internal partial class TuningValueControl(
         }
         else if (key == 'c')
         {
-            CopiedN = n.Value;
-            CopiedD = d.Value;
-            CopiedPn = pn.Value;
-            CopiedPd = pd.Value;
+            CopiedN = (int)n.Value;
+            CopiedD = (int)d.Value;
+            CopiedPn = (int)pn.Value;
+            CopiedPd = (int)pd.Value;
             return true;
         }
         else if (key == 'v')
@@ -345,9 +345,9 @@ internal partial class TuningValueControl(
         return ValidChars.Contains(key) || ValidKeyCodes.TryGetValue(keyCode, out _);
     }
 
-    public override void OnParameterChanged(int parameterId)
+    public override void OnParameterChanged(uint parameterId)
     {
-        if (parameterId == n.Id || parameterId == d.Id || parameterId == pn.Id || parameterId == pd.Id)
+        if (parameterId == n.ParameterId || parameterId == d.ParameterId || parameterId == pn.ParameterId || parameterId == pd.ParameterId)
         {
             if (!IsFocused)
                 LoadParameters();
@@ -460,11 +460,11 @@ internal partial class TuningValueControl(
             in HatTexture);
     }
 
-    internal override bool TryFindParameter(PointF point, out int parameterId)
+    internal override bool TryFindParameter(PointF point, out uint parameterId)
     {
         parameterId = point.X < _halfSize.Width
-            ? point.Y < _halfSize.Height ? n.Id : d.Id
-            : point.Y < _halfSize.Height ? pn.Id : pd.Id;
+            ? point.Y < _halfSize.Height ? n.ParameterId : d.ParameterId
+            : point.Y < _halfSize.Height ? pn.ParameterId : pd.ParameterId;
         return true;
     }
 

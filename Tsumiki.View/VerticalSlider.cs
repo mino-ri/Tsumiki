@@ -1,13 +1,13 @@
 namespace Tsumiki.View;
 
-internal class VerticalSlider<T> : DragControl<T>
+internal class VerticalSlider : DragControl
 {
     private readonly SizeF _foregroundSize;
     private readonly float _motionHeight;
     private readonly float _motionLeft;
     private readonly double _yDragFactor;
 
-    public VerticalSlider(IRangeViewParameter<T> data, RectF control, RectF texture, bool isHitAllArea = true, double yDragFactor = -4.0)
+    public VerticalSlider(AudioParameter data, RectF control, RectF texture, bool isHitAllArea = true, double yDragFactor = -4.0)
          : base(data, control, texture, isHitAllArea)
     {
         _foregroundSize = TextureToControl(texture.Size);

@@ -1,11 +1,13 @@
+using Tsumiki.Core;
+
 namespace Tsumiki.View;
 
 internal class KeyBoardView : Control
 {
-    private readonly ITuningViewModel _tuning;
+    private readonly TuningUnitUnit _tuning;
     private readonly RectF[] _keyImages;
 
-    public KeyBoardView(RectF control, RectF keyImage0, PointF keyImageOffset, ITuningViewModel tuning) : base(control)
+    public KeyBoardView(RectF control, RectF keyImage0, PointF keyImageOffset, TuningUnitUnit tuning) : base(control)
     {
         _tuning = tuning;
         _keyImages = new RectF[12];
@@ -17,38 +19,38 @@ internal class KeyBoardView : Control
 
     internal override void RenderCore(IDrawingContext context)
     {
-        var minimum = Math.Min(_tuning.Root.Value, 127 - 29);
+        var minimum = Math.Min(_tuning.Root, 127 - 29);
 
         context.DrawImage(in GlobalRect, in _keyImages[minimum % 12]);
     }
 
-    public override void OnParameterChanged(int parameterId)
+    public override void OnParameterChanged(uint parameterId)
     {
-        if (parameterId == _tuning.Root.Id || parameterId == _tuning.KeyPeriod.Id)
+        if (parameterId == _tuning.RootParameter.ParameterId || parameterId == _tuning.KeyPeriodParameter.ParameterId)
         {
             RequestRender();
         }
     }
 
-    internal override bool TryFindParameter(PointF point, out int parameterId)
+    internal override bool TryFindParameter(PointF point, out uint parameterId)
     {
         parameterId = 0;
         return false;
     }
 }
 
-internal class PitchBarView(RectF control, RectF lineImage, RectF rootLineImage, ITuningViewModel tuning) : Control(control)
+internal class PitchBarView(RectF control, RectF lineImage, RectF rootLineImage, TuningUnitUnit tuning) : Control(control)
 {
     private bool _shouldRecalculate = true;
-    private IChannelTuningViewModel _channel = tuning.Channel1;
+    private ChannelTuningUnitUnit _channel = tuning.Channel1;
     private readonly double[] _pitches = new double[30];
     private readonly SizeF _foregroundSize = TextureToControl(lineImage.Size);
     private readonly float _motionHeight = control.Height - TextureToControl(lineImage.Size).Height;
 
     internal override void RenderCore(IDrawingContext context)
     {
-        var root = tuning.Root.Value;
-        var keyPeriod = tuning.KeyPeriod.Value;
+        var root = tuning.Root;
+        var keyPeriod = tuning.KeyPeriod;
         var minimum = Math.Min(root, 127 - 29);
         var maximum = minimum + 29;
 
@@ -56,19 +58,19 @@ internal class PitchBarView(RectF control, RectF lineImage, RectF rootLineImage,
         {
             _shouldRecalculate = false;
             var channel = _channel;
-            if (channel.IsCustomPitch.Value)
+            if (channel.IsCustomPitch)
             {
                 for (var key = minimum; key <= maximum; key++)
                 {
-                    _pitches[key - minimum] = channel.Pitch(key).Value;
+                    _pitches[key - minimum] = channel.AllPitchParameters[key].Value;
                 }
             }
             else
             {
-                var ratio = Updated(channel.RatioN.Value, channel.RatioD.Value, channel.RatioPn.Value, channel.RatioPd.Value);
-                var generator = Updated(channel.GeneratorN.Value, channel.GeneratorD.Value, channel.GeneratorPn.Value, channel.GeneratorPd.Value);
-                var period = Updated(channel.PeriodN.Value, channel.PeriodD.Value, channel.PeriodPn.Value, channel.PeriodPd.Value);
-                var offset = channel.Offset.Value;
+                var ratio = Updated(channel.RatioN, channel.RatioD, channel.RatioPn, channel.RatioPd);
+                var generator = Updated(channel.GeneratorN, channel.GeneratorD, channel.GeneratorPn, channel.GeneratorPd);
+                var period = Updated(channel.PeriodN, channel.PeriodD, channel.PeriodPn, channel.PeriodPd);
+                var offset = channel.Offset;
                 var basePitch = root + ratio;
 
                 // KeyCount は 1～127 の範囲なので常に stack alloc が可能
@@ -132,9 +134,9 @@ internal class PitchBarView(RectF control, RectF lineImage, RectF rootLineImage,
         }
     }
 
-    public override void OnParameterChanged(int parameterId)
+    public override void OnParameterChanged(uint parameterId)
     {
-        if (parameterId == tuning.Root.Id || parameterId == tuning.KeyPeriod.Id)
+        if (parameterId == tuning.RootParameter.ParameterId || parameterId == tuning.KeyPeriodParameter.ParameterId)
         {
             _shouldRecalculate = true;
             RequestRender();
@@ -142,8 +144,8 @@ internal class PitchBarView(RectF control, RectF lineImage, RectF rootLineImage,
 
         for (var i = 0; i < 16; i++)
         {
-            var channel = tuning.Channel(i);
-            if (channel.Offset.Id <= parameterId && parameterId <= channel.Pitch127.Id)
+            var channel = tuning.AllChannels[i];
+            if (channel.OffsetParameter.ParameterId <= parameterId && parameterId <= channel.Pitch127Parameter.ParameterId)
             {
                 _channel = channel;
                 _shouldRecalculate = true;
@@ -153,7 +155,7 @@ internal class PitchBarView(RectF control, RectF lineImage, RectF rootLineImage,
         }
     }
 
-    internal override bool TryFindParameter(PointF point, out int parameterId)
+    internal override bool TryFindParameter(PointF point, out uint parameterId)
     {
         parameterId = 0;
         return false;
@@ -163,16 +165,16 @@ internal class PitchBarView(RectF control, RectF lineImage, RectF rootLineImage,
 
 }
 
-internal class ChannelNumber(RectF control, RectF firstImage, RectF secondImage, float offset, ITuningViewModel tuning) : Control(control)
+internal class ChannelNumber(RectF control, RectF firstImage, RectF secondImage, float offset, TuningUnitUnit tuning) : Control(control)
 {
     private int _index = 0;
 
-    public override void OnParameterChanged(int parameterId)
+    public override void OnParameterChanged(uint parameterId)
     {
         for (var i = 0; i < 16; i++)
         {
-            var channel = tuning.Channel(i);
-            if (channel.Offset.Id <= parameterId && parameterId <= channel.Pitch127.Id)
+            var channel = tuning.AllChannels[i];
+            if (channel.OffsetParameter.ParameterId <= parameterId && parameterId <= channel.Pitch127Parameter.ParameterId)
             {
                 _index = i;
                 RequestRender();
@@ -192,7 +194,7 @@ internal class ChannelNumber(RectF control, RectF firstImage, RectF secondImage,
         }
     }
 
-    internal override bool TryFindParameter(PointF point, out int parameterId)
+    internal override bool TryFindParameter(PointF point, out uint parameterId)
     {
         parameterId = 0;
         return false;

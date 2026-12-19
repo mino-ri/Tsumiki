@@ -1,32 +1,32 @@
 namespace Tsumiki.View;
 
-internal class CarrierXYControl : XYControl<float, float>
+internal class CarrierXYControl : XYControl
 {
     private readonly RectF _backgroundRect;
-    private readonly IRangeViewParameter<double> _pitch;
-    private readonly IViewParameter<bool> _sync;
-    private readonly IViewParameter _level;
-    private readonly IRangeViewParameter<float> _fmShapeX;
-    private readonly IRangeViewParameter<float> _fmShapeY;
-    private readonly IRangeViewParameter<double> _fmPitch;
-    private readonly IViewParameter<bool> _fmSync;
-    private readonly IRangeViewParameter<float> _fmLevel;
+    private readonly ContinuousAudioParameter _pitch;
+    private readonly BoolAudioParameter _sync;
+    private readonly AudioParameter _level;
+    private readonly AudioParameter _fmShapeX;
+    private readonly AudioParameter _fmShapeY;
+    private readonly ContinuousAudioParameter _fmPitch;
+    private readonly BoolAudioParameter _fmSync;
+    private readonly AudioParameter _fmLevel;
 
     public CarrierXYControl(
-        IParameterGroup parameterGroup,
-        IRangeViewParameter<float> shapeX,
-        IRangeViewParameter<float> shapeY,
-        IRangeViewParameter<double> pitch,
-        IViewParameter<bool> sync,
-        IViewParameter level,
-        IRangeViewParameter<float> fmShapeX,
-        IRangeViewParameter<float> fmShapeY,
-        IRangeViewParameter<double> fmPitch,
-        IViewParameter<bool> fmSync,
-        IRangeViewParameter<float> fmLevel,
+        AudioModel model,
+        AudioParameter shapeX,
+        AudioParameter shapeY,
+        ContinuousAudioParameter pitch,
+        BoolAudioParameter sync,
+        AudioParameter level,
+        AudioParameter fmShapeX,
+        AudioParameter fmShapeY,
+        ContinuousAudioParameter fmPitch,
+        BoolAudioParameter fmSync,
+        AudioParameter fmLevel,
         RectF control,
         RectF texture)
-        : base(parameterGroup, shapeX, shapeY, control, texture)
+        : base(model, shapeX, shapeY, control, texture)
     {
         var textureSize = TextureToControl(texture.Size);
         var motionSize = control.Size - textureSize;
@@ -49,18 +49,18 @@ internal class CarrierXYControl : XYControl<float, float>
     private const float MinX = 1f / 32768f;
     private const float MaxX = 1f - MinX;
 
-    public override void OnParameterChanged(int parameterId)
+    public override void OnParameterChanged(uint parameterId)
     {
-        if (parameterId != XData.Id &&
-            parameterId != YData.Id &&
-            parameterId != _pitch.Id &&
-            parameterId != _sync.Id &&
-            parameterId != _level.Id &&
-            parameterId != _fmShapeX.Id &&
-            parameterId != _fmShapeY.Id &&
-            parameterId != _fmPitch.Id &&
-            parameterId != _fmSync.Id &&
-            parameterId != _fmLevel.Id)
+        if (parameterId != XData.ParameterId &&
+            parameterId != YData.ParameterId &&
+            parameterId != _pitch.ParameterId &&
+            parameterId != _sync.ParameterId &&
+            parameterId != _level.ParameterId &&
+            parameterId != _fmShapeX.ParameterId &&
+            parameterId != _fmShapeY.ParameterId &&
+            parameterId != _fmPitch.ParameterId &&
+            parameterId != _fmSync.ParameterId &&
+            parameterId != _fmLevel.ParameterId)
             return;
 
         RequestRender();
@@ -68,7 +68,7 @@ internal class CarrierXYControl : XYControl<float, float>
 
     internal override void RenderCore(IDrawingContext context)
     {
-        var fmLevel = _fmLevel.Value;
+        var fmLevel = (float)_fmLevel.PlainValue;
         if (_level.NormalizedValue == 0.0)
         {
             // NOP
@@ -78,7 +78,7 @@ internal class CarrierXYControl : XYControl<float, float>
             context.DrawModulatorGraph(_backgroundRect + GlobalRect.Location, new GraphParameters
             {
                 X = Math.Clamp((float)XData.NormalizedValue, MinX, MaxX),
-                Y = YData.Value,
+                Y = (float)YData.PlainValue,
                 Pitch = (float)(_pitch.Value * 2.0),
                 Period = _sync.Value ? 0.5f : 1f,
             });
@@ -88,13 +88,13 @@ internal class CarrierXYControl : XYControl<float, float>
             context.DrawCarrierGraph(_backgroundRect + GlobalRect.Location, new GraphParameters
             {
                 X = Math.Clamp((float)XData.NormalizedValue, MinX, MaxX),
-                Y = YData.Value,
+                Y = (float)YData.PlainValue,
                 Pitch = (float)(_pitch.Value * 2.0),
                 Period = _sync.Value ? 0.5f : 1f,
             }, new FmParameters
             {
                 X = Math.Clamp((float)_fmShapeX.NormalizedValue, MinX, MaxX),
-                Y = _fmShapeY.Value,
+                Y = (float)_fmShapeY.PlainValue,
                 Pitch = (float)(_fmPitch.Value * 2.0),
                 Period = _fmSync.Value ? 0.5f : 1f,
                 Level = fmLevel * 0.5f,

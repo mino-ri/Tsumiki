@@ -1,11 +1,11 @@
 namespace Tsumiki.View;
 
 internal class EnvelopePanel(
-    IRangeViewParameter<int> attack,
-    IRangeViewParameter<int> decay,
-    IRangeViewParameter<float> sustain,
-    IRangeViewParameter<int> release,
-    IViewParameter? level,
+    AudioParameter attack,
+    AudioParameter decay,
+    AudioParameter sustain,
+    AudioParameter release,
+    AudioParameter? level,
     RectF rect,
     RectF envelopControl,
     RectF attackImage,
