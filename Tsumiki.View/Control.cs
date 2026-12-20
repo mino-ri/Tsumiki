@@ -46,7 +46,7 @@ public abstract class Control(RectF rect) : IVisual
 
     internal void Unfocus()
     {
-        if (IsFocused) return;
+        if (!IsFocused) return;
         IsFocused = false;
         Parent?.Unfocus(this);
     }

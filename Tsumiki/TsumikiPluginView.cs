@@ -9,10 +9,15 @@ namespace Tsumiki;
 public class TsumikiPluginView(TsumikiModel model) : IPlugView, IPlugViewContentScaleSupport, IParameterFinder
 {
     private const string HwndPlatformType = "HWND";
+    // 描画領域の縦横比は 3:2 に固定される
+    private const int AspectWidth = 3;
+    private const int AspectHeight = 2;
     private const int MinWidth = 960;
     private const int MinHeight = 640;
     private const int MaxWidth = 1920;
     private const int MaxHeight = 1280;
+    private const int MinUnit = MinWidth / AspectWidth;
+    private const int MaxUnit = MaxWidth / AspectWidth;
 
     private TsumikiPage? _page;
     private ITsumikiCanvas? _canvas;
@@ -87,7 +92,6 @@ public class TsumikiPluginView(TsumikiModel model) : IPlugView, IPlugViewContent
 
     HResult IPlugView.OnSize(in ViewRect newSize)
     {
-        TsumikiLogger.WriteAccess([newSize.Left, newSize.Top, newSize.Right, newSize.Bottom]);
         try
         {
             var baseSize = Math.Min(newSize.Width / 3, newSize.Height / 2);
@@ -124,23 +128,17 @@ public class TsumikiPluginView(TsumikiModel model) : IPlugView, IPlugViewContent
 
     HResult IPlugView.CheckSizeConstraint(ref ViewRect rect)
     {
-        TsumikiLogger.WriteAccess([rect.Left, rect.Right, rect.Top, rect.Bottom]);
-        var requestedWidth = rect.Width;
-        var requestedHeight = rect.Height;
-        var adjustedWidth = Math.Clamp(requestedWidth, MinWidth, MaxWidth);
-        var adjustedHeight = Math.Clamp(requestedHeight, MinHeight, MaxHeight);
-        // ウィンドウを小さくしようとしているか
-        var isSmaller = _size.Width <= adjustedWidth && _size.Height <= adjustedHeight;
-        var baseSize = isSmaller
-            ? Math.Min(adjustedWidth / 3, adjustedHeight / 2)
-            : Math.Max((int)Math.Ceiling(adjustedWidth / 3.0), (int)Math.Ceiling(adjustedHeight / 2.0));
-        var actualWidth = baseSize * 3;
-        var actualHeight = baseSize * 2;
+        var clampedWidth = Math.Clamp(rect.Width, MinUnit * AspectWidth, MaxUnit * AspectWidth);
+        var clampedHeight = Math.Clamp(rect.Height, MinUnit * AspectHeight, MaxUnit * AspectHeight);
 
-        if (actualWidth == requestedWidth && actualHeight == requestedHeight)
-        {
-            return HResult.True;
-        }
+        // 縦または横の一方だけを縮小している場合のみ小さいほうに合わせる
+        var isSmallerPrior = clampedWidth < _size.Width && clampedHeight == _size.Height ||
+                             clampedWidth == _size.Width && clampedHeight < _size.Height;
+        var unit = isSmallerPrior
+            ? Math.Min((clampedWidth + AspectWidth - 1) / AspectWidth, (clampedHeight + AspectHeight - 1) / AspectHeight)
+            : Math.Max(clampedWidth / AspectWidth, clampedHeight / AspectHeight);
+        var actualWidth = unit * AspectWidth;
+        var actualHeight = unit * AspectHeight;
 
         rect = new ViewRect
         {
@@ -149,7 +147,10 @@ public class TsumikiPluginView(TsumikiModel model) : IPlugView, IPlugViewContent
             Right = rect.Left + actualWidth,
             Bottom = rect.Top + actualHeight,
         };
-        return HResult.False;
+
+        // VST3 の仕様上、補正を行った場合・行わなかった場合の両方で Ok を返す (true / false ではない)
+        return HResult.Ok;
+
     }
 
     HResult IPlugViewContentScaleSupport.SetContentScaleFactor(float factor)

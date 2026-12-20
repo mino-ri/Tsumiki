@@ -13,7 +13,7 @@ VST3 プラグインが動作する DAW で使用できます。
 
 | Windows(x64) |
 |---|
-| [v1.0.1](https://github.com/mino-ri/Tsumiki/releases/download/v1.0.1/Tsumiki.zip) |
+| [v1.1.0](https://github.com/mino-ri/Tsumiki/releases/download/v1.1.0/Tsumiki.zip) |
 
 [THIRD PARTY LICENSES](./THIRD-PARTY-LICENSES)
 

@@ -23,8 +23,16 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Items", "Items", "{7AA65D3A
 	ProjectSection(SolutionItems) = preProject
 		.gitignore = .gitignore
 		CLAUDE.md = CLAUDE.md
+		LICENSE = LICENSE
 		README-ja.md = README-ja.md
 		README.md = README.md
+		THIRD-PARTY-LICENSES = THIRD-PARTY-LICENSES
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Pub", "Pub", "{2D33F285-0683-4EDA-BEA2-BECC99E295FB}"
+	ProjectSection(SolutionItems) = preProject
+		Pub\Tsumiki\install.ps1 = Pub\Tsumiki\install.ps1
+		Pub\Tsumiki\readme.txt = Pub\Tsumiki\readme.txt
 	EndProjectSection
 EndProject
 Global

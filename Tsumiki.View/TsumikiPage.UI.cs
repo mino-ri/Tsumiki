@@ -139,8 +139,8 @@ public partial class TsumikiPage
         {
             new PitchIntegerControl(carrier.PitchParameter, PixelToControl(15, 60, 105, 90), PitchDigit, 3, 0, 16),
             new PitchDecimalControl(carrier.PitchParameter, PixelToControl(35, 150, 25, 30), PitchDecimal, 16000, 16, 160),
-            new PitchDecimalControl(carrier.PitchParameter, PixelToControl(60, 150, 25, 30), PitchDecimal, 16000, 16, 1600),
-            new PitchDecimalControl(carrier.PitchParameter, PixelToControl(85, 150, 25, 30), PitchDecimal, 16000, 16, 16000),
+            new PitchDecimalControl(carrier.PitchParameter, PixelToControl(60, 150, 25, 30), PitchDecimal, 16000, 160, 1600),
+            new PitchDecimalControl(carrier.PitchParameter, PixelToControl(85, 150, 25, 30), PitchDecimal, 16000, 1600, 16000),
             new ToggleButton(carrier.SyncParameter, PixelToControl(135, 15, 90, 90), SyncSwitcher),
             new CarrierXYControl(
                 model,
