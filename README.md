@@ -13,7 +13,7 @@ Download latest version:
 
 | Windows(x64) |
 |---|
-| [v1.1.0](https://github.com/mino-ri/Tsumiki/releases/download/v1.1.0/Tsumiki.zip) |
+| [v1.1.1](https://github.com/mino-ri/Tsumiki/releases/download/v1.1.1/Tsumiki.zip) |
 
 [THIRD PARTY LICENSES](./THIRD-PARTY-LICENSES)
 
